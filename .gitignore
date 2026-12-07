@@ -1,0 +1,9 @@
+/odoo/
+/venv/
+odoo.conf
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+*.log
+filestore/
