@@ -1,8 +1,7 @@
 from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-
 
 LOAN_DAYS = 14
 FINE_PER_DAY = 5.0
@@ -11,16 +10,12 @@ FINE_PER_DAY = 5.0
 class Loan(models.Model):
     _name = "library.loan"
     _description = "Видача"
+
     copy_id = fields.Many2one("library.copy", required=True, ondelete="restrict")
     member_id = fields.Many2one("library.member", required=True, ondelete="restrict")
     book_author = fields.Char(related="copy_id.book_id.author")
-    loan_date = fields.Date(required=True, default=fields.Date.context_today)
-    due_date = fields.Date(
-        required=True,
-        compute="_compute_due_date",
-        store=True,
-        readonly=True,
-    )
+    loan_date = fields.Date(default=fields.Date.context_today, required=True)
+    due_date = fields.Date(compute="_compute_due_date", store=True)
     return_date = fields.Date()
     state = fields.Selection([("active", "Активна"), ("returned", "Повернена")], default="active")
     fine_amount = fields.Float(compute="_compute_fine_amount", store=True)
@@ -29,77 +24,42 @@ class Loan(models.Model):
     @api.depends("loan_date")
     def _compute_due_date(self):
         for rec in self:
-            rec.due_date = (
-                rec.loan_date + timedelta(days=LOAN_DAYS)
-                if rec.loan_date
-                else False
-            )
+            rec.due_date = rec.loan_date and rec.loan_date + timedelta(days=LOAN_DAYS)
 
     @api.depends("due_date", "return_date")
     def _compute_fine_amount(self):
         for rec in self:
-            if rec.due_date and rec.return_date and rec.return_date > rec.due_date:
-                overdue_days = (rec.return_date - rec.due_date).days
-                rec.fine_amount = overdue_days * FINE_PER_DAY
-            else:
-                rec.fine_amount = 0.0
+            late = rec.return_date and rec.due_date and rec.return_date > rec.due_date
+            rec.fine_amount = (rec.return_date - rec.due_date).days * FINE_PER_DAY if late else 0.0
 
     @api.depends("state", "due_date")
     def _compute_is_overdue(self):
+        today = fields.Date.context_today(self)
         for rec in self:
-            today = fields.Date.context_today(rec)
-            rec.is_overdue = bool(
-                rec.state == "active" and rec.due_date and rec.due_date < today
-            )
+            rec.is_overdue = bool(rec.state == "active" and rec.due_date and rec.due_date < today)
+
+    def _other_active_loans(self, current_id):
+        return self.search_count([("copy_id", "=", self.copy_id.id), ("state", "=", "active"), ("id", "!=", current_id)])
 
     @api.onchange("copy_id")
     def _onchange_copy_id(self):
-        for rec in self:
-            if not rec.copy_id:
-                continue
-            duplicate = self.search_count(
-                [
-                    ("copy_id", "=", rec.copy_id.id),
-                    ("state", "=", "active"),
-                    ("id", "!=", rec._origin.id),
-                ]
-            )
-            if duplicate:
-                return {
-                    "warning": {
-                        "title": _("Примірник уже виданий"),
-                        "message": _("Для цього примірника вже є активна видача."),
-                    }
-                }
+        if self.copy_id and self._other_active_loans(self._origin.id):
+            return {"warning": {"title": "Примірник зайнятий", "message": "Цей примірник уже має активну видачу."}}
 
     @api.constrains("copy_id", "state")
-    def _check_single_active_loan_per_copy(self):
+    def _check_single_active(self):
         for rec in self:
-            if rec.state != "active" or not rec.copy_id:
-                continue
-            duplicate = self.search(
-                [
-                    ("copy_id", "=", rec.copy_id.id),
-                    ("state", "=", "active"),
-                    ("id", "!=", rec.id),
-                ],
-                limit=1,
-            )
-            if duplicate:
-                raise ValidationError(
-                    _("Для одного примірника не може бути двох активних видач.")
-                )
+            if rec.state == "active" and rec._other_active_loans(rec.id):
+                raise ValidationError("Примірник уже має активну видачу.")
 
     @api.constrains("loan_date", "due_date")
-    def _check_due_date_after_loan_date(self):
+    def _check_due_date(self):
         for rec in self:
-            if rec.loan_date and rec.due_date and rec.due_date <= rec.loan_date:
-                raise ValidationError(_("Дата повернення має бути пізніше дати видачі."))
+            if rec.due_date and rec.due_date <= rec.loan_date:
+                raise ValidationError("Термін повернення має бути пізніше дати видачі.")
 
     @api.constrains("loan_date", "return_date")
-    def _check_return_date_after_loan_date(self):
+    def _check_return_date(self):
         for rec in self:
-            if rec.loan_date and rec.return_date and rec.return_date < rec.loan_date:
-                raise ValidationError(
-                    _("Дата фактичного повернення не може бути раніше дати видачі.")
-                )
+            if rec.return_date and rec.return_date < rec.loan_date:
+                raise ValidationError("Дата повернення не може бути раніше дати видачі.")
