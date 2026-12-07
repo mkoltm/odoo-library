@@ -14,8 +14,8 @@
 <record id="member0" model="library.member"><field name="name">Ада Коваленко</field><field name="membership_number">M-001</field></record>
 <record id="member1" model="library.member"><field name="name">Олег Мельник</field><field name="membership_number">M-002</field></record>
 <record id="member2" model="library.member"><field name="name">Іра Бондар</field><field name="membership_number">M-003</field></record>
-<record id="loan0" model="library.loan"><field name="copy_id" ref="copy0"/><field name="member_id" ref="member0"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-30)"/><field name="due_date" eval="DateTime.today() + relativedelta(days=-16)"/></record>
-<record id="loan1" model="library.loan"><field name="copy_id" ref="copy2"/><field name="member_id" ref="member1"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-5)"/><field name="due_date" eval="DateTime.today() + relativedelta(days=9)"/></record>
-<record id="loan2" model="library.loan"><field name="copy_id" ref="copy4"/><field name="member_id" ref="member2"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-2)"/><field name="due_date" eval="DateTime.today() + relativedelta(days=12)"/></record>
-<record id="loan3" model="library.loan"><field name="copy_id" ref="copy1"/><field name="member_id" ref="member1"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-40)"/><field name="due_date" eval="DateTime.today() + relativedelta(days=-26)"/><field name="return_date" eval="DateTime.today() + relativedelta(days=-28)"/><field name="state">returned</field></record>
+<record id="loan0" model="library.loan"><field name="copy_id" ref="copy0"/><field name="member_id" ref="member0"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-30)"/></record>
+<record id="loan1" model="library.loan"><field name="copy_id" ref="copy2"/><field name="member_id" ref="member1"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-5)"/></record>
+<record id="loan2" model="library.loan"><field name="copy_id" ref="copy4"/><field name="member_id" ref="member2"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-2)"/></record>
+<record id="loan3" model="library.loan"><field name="copy_id" ref="copy1"/><field name="member_id" ref="member1"/><field name="loan_date" eval="DateTime.today() + relativedelta(days=-40)"/><field name="return_date" eval="DateTime.today() + relativedelta(days=-20)"/><field name="state">returned</field></record>
 </odoo>
