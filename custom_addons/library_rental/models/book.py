@@ -1,10 +1,9 @@
 from odoo import fields, models
 
 
-class LibraryBook(models.Model):
+class Book(models.Model):
     _name = "library.book"
-    _description = "Library Book"
-
+    _description = "Книга"
     name = fields.Char(required=True)
     author = fields.Char()
     isbn = fields.Char()

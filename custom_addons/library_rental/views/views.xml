@@ -1,0 +1,19 @@
+<odoo>
+<menuitem id="menu_root" name="Бібліотека"/>
+<record id="book_list" model="ir.ui.view"><field name="name">book.list</field><field name="model">library.book</field><field name="arch" type="xml"><list><field name="name"/><field name="author"/><field name="isbn"/><field name="publish_year"/></list></field></record>
+<record id="book_form" model="ir.ui.view"><field name="name">book.form</field><field name="model">library.book</field><field name="arch" type="xml"><form><group><field name="name"/><field name="author"/><field name="isbn"/><field name="publish_year"/></group></form></field></record>
+<record id="book_action" model="ir.actions.act_window"><field name="name">Книги</field><field name="res_model">library.book</field><field name="view_mode">list,form</field></record>
+<menuitem id="book_menu" name="Книги" parent="menu_root" action="book_action"/>
+<record id="copy_list" model="ir.ui.view"><field name="name">copy.list</field><field name="model">library.copy</field><field name="arch" type="xml"><list><field name="inventory_number"/><field name="book_id"/><field name="condition"/></list></field></record>
+<record id="copy_form" model="ir.ui.view"><field name="name">copy.form</field><field name="model">library.copy</field><field name="arch" type="xml"><form><group><field name="inventory_number"/><field name="book_id"/><field name="condition"/></group></form></field></record>
+<record id="copy_action" model="ir.actions.act_window"><field name="name">Примірники</field><field name="res_model">library.copy</field><field name="view_mode">list,form</field></record>
+<menuitem id="copy_menu" name="Примірники" parent="menu_root" action="copy_action"/>
+<record id="member_list" model="ir.ui.view"><field name="name">member.list</field><field name="model">library.member</field><field name="arch" type="xml"><list><field name="name"/><field name="membership_number"/><field name="phone"/><field name="email"/></list></field></record>
+<record id="member_form" model="ir.ui.view"><field name="name">member.form</field><field name="model">library.member</field><field name="arch" type="xml"><form><group><field name="name"/><field name="membership_number"/><field name="phone"/><field name="email"/></group></form></field></record>
+<record id="member_action" model="ir.actions.act_window"><field name="name">Читачі</field><field name="res_model">library.member</field><field name="view_mode">list,form</field></record>
+<menuitem id="member_menu" name="Читачі" parent="menu_root" action="member_action"/>
+<record id="loan_list" model="ir.ui.view"><field name="name">loan.list</field><field name="model">library.loan</field><field name="arch" type="xml"><list><field name="copy_id"/><field name="book_author"/><field name="member_id"/><field name="loan_date"/><field name="due_date"/><field name="return_date"/><field name="state"/></list></field></record>
+<record id="loan_form" model="ir.ui.view"><field name="name">loan.form</field><field name="model">library.loan</field><field name="arch" type="xml"><form><group><field name="copy_id"/><field name="book_author"/><field name="member_id"/><field name="loan_date"/><field name="due_date"/><field name="return_date"/><field name="state"/></group></form></field></record>
+<record id="loan_action" model="ir.actions.act_window"><field name="name">Видачі</field><field name="res_model">library.loan</field><field name="view_mode">list,form</field></record>
+<menuitem id="loan_menu" name="Видачі" parent="menu_root" action="loan_action"/>
+</odoo>
